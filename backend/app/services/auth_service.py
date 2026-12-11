@@ -21,7 +21,7 @@ def register_user(db: Session, data: UserRegister) -> User:
         raise DuplicateEmailError("Email already registered")
 
     user = User(
-        name=data.name.strip(),
+        name=data.name,
         email=email,
         password_hash=hash_password(data.password),
         role="user"

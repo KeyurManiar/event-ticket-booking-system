@@ -1,3 +1,6 @@
+import jwt
+from app.core.config import settings
+
 import pytest
 from sqlalchemy import select
 
@@ -120,3 +123,114 @@ def test_user_is_saved_with_hashed_password(client, db_session):
     assert user.password_hash != data["password"]
     assert verify_password(data["password"], user.password_hash)
     assert user.role == "user"
+    
+def test_login_successfully(client):
+    data = registration_data()
+
+    registration = client.post(
+        "/api/auth/register",
+        json=data
+    )
+
+    assert registration.status_code == 201
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": data["email"],
+            "password": data["password"]
+        }
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert result["access_token"]
+    assert result["token_type"] == "bearer"
+
+    payload = jwt.decode(
+        result["access_token"],
+        settings.secret_key,
+        algorithms=[settings.algorithm],
+        options={"require": ["sub", "exp"]}
+    )
+
+    assert payload["sub"] == str(registration.json()["id"])
+
+
+def test_login_with_wrong_password(client):
+    data = registration_data()
+
+    registration = client.post(
+        "/api/auth/register",
+        json=data
+    )
+
+    assert registration.status_code == 201
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": data["email"],
+            "password": "WrongPassword"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid email or password"
+
+
+def test_login_with_unregistered_email(client):
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "unknown@example.com",
+            "password": "Test@12345"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid email or password"
+
+
+def test_login_with_invalid_email(client):
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": "invalid-email",
+            "password": "Test@12345"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_login_with_missing_password(client):
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "keyur@example.com"}
+    )
+
+    assert response.status_code == 422
+
+
+def test_login_email_is_case_insensitive(client):
+    data = registration_data()
+
+    registration = client.post(
+        "/api/auth/register",
+        json=data
+    )
+
+    assert registration.status_code == 201
+
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": data["email"].upper(),
+            "password": data["password"]
+        }
+    )
+
+    assert response.status_code == 200

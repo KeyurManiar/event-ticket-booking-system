@@ -1,17 +1,28 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.core.security import (
+    hash_password,
+    verify_password,
+    create_access_token
+)
 from app.models.user import User
 from app.repositories.user_repository import (
     create_user,
     get_user_by_email
 )
-from app.schemas.auth import UserRegister
+from app.schemas.auth import UserRegister, UserLogin
 
 
 class DuplicateEmailError(Exception):
     pass
+
+
+class InvalidCredentialsError(Exception):
+    pass
+
+
+DUMMY_PASSWORD_HASH = hash_password("dummy-password")
 
 
 def register_user(db: Session, data: UserRegister) -> User:
@@ -30,6 +41,7 @@ def register_user(db: Session, data: UserRegister) -> User:
     try:
         create_user(db, user)
         db.commit()
+
     except IntegrityError as exc:
         db.rollback()
 
@@ -41,3 +53,23 @@ def register_user(db: Session, data: UserRegister) -> User:
         raise
 
     return user
+
+
+def login_user(db: Session, data: UserLogin) -> str:
+    user = get_user_by_email(db, data.email.lower())
+
+    stored_hash = (
+        user.password_hash if user else DUMMY_PASSWORD_HASH
+    )
+
+    password_valid = verify_password(
+        data.password,
+        stored_hash
+    )
+
+    if user is None or not password_valid:
+        raise InvalidCredentialsError(
+            "Invalid email or password"
+        )
+
+    return create_access_token(user.id)

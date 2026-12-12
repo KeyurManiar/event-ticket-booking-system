@@ -1,40 +1,40 @@
-import { Ticket, ArrowRight } from 'lucide-react'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { AuthProvider } from './context/AuthContext.jsx'
+import { useAuth } from './context/useAuth'
+import ProtectedRoute from './routes/ProtectedRoute.jsx'
+import Login from './pages/Login.jsx'
+import Register from './pages/Register.jsx'
 
-function App() {
+function DashboardPlaceholder({ title }) {
+  const { user, logout } = useAuth()
+
   return (
-    <main className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
-      <div className="max-w-3xl text-center">
+    <main className="min-h-screen bg-slate-50 p-8">
+      <div className="max-w-6xl mx-auto">
 
-        <div className="inline-flex items-center gap-3 mb-8">
-          <div className="bg-indigo-600 p-3 rounded-xl">
-            <Ticket className="text-white" size={32} />
-          </div>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">{title}</h1>
 
-          <span className="text-3xl font-bold text-white">
-            Eventora.
-          </span>
+          <button
+            onClick={logout}
+            className="bg-indigo-600 text-white px-5 py-2 rounded-lg"
+          >
+            Logout
+          </button>
         </div>
 
-        <p className="text-indigo-400 font-semibold tracking-widest mb-5">
-          DISCOVER. BOOK. EXPERIENCE.
+        <p className="mt-5 text-slate-600">
+          Welcome, {user.name}
         </p>
 
-        <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
-          Your next unforgettable experience starts here.
-        </h1>
-
-        <p className="text-slate-400 text-lg mt-6">
-          Discover exciting events, book your tickets,
-          and create lasting memories.
-        </p>
-
-        <div className="inline-flex items-center gap-3 bg-indigo-600 text-white px-7 py-4 rounded-xl font-semibold mt-8">
-          Eventora is getting ready
-          <ArrowRight size={20} />
-        </div>
-
-        <p className="text-slate-500 text-sm mt-12">
-          React + Tailwind CSS + FastAPI + PostgreSQL
+        <p className="mt-2 text-slate-500">
+          Logged in as: {user.role}
         </p>
 
       </div>
@@ -42,4 +42,34 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Toaster position="top-right" />
+        <Routes>
+          <Route path="/" element={<Navigate to="/events" replace />} />
+
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/events"
+              element={<DashboardPlaceholder title="Discover Events" />}
+            />
+          </Route>
+
+          <Route element={<ProtectedRoute adminOnly />}>
+            <Route
+              path="/admin"
+              element={<DashboardPlaceholder title="Admin Dashboard" />}
+            />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  )
+}

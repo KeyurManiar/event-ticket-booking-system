@@ -507,3 +507,80 @@ def test_can_delete_event_after_all_bookings_cancelled(
     assert history.status_code == 200
     assert len(history.json()) == 1
     assert history.json()[0]["status"] == "cancelled"
+    
+def test_event_update_preserves_current_seat_availability(
+    client, admin_headers, user_headers,
+    bookable_event, confirmed_booking
+):
+    stale_data = bookable_event.copy()
+
+    stale_data["name"] = "Updated Conference"
+
+    response = client.put(
+        f"/api/events/{bookable_event['id']}",
+        json=stale_data,
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["name"] == "Updated Conference"
+    assert data["seats_available"] == 98
+
+
+def test_event_update_does_not_require_seat_count(
+    client, admin_headers, bookable_event
+):
+    data = bookable_event.copy()
+
+    data.pop("seats_available")
+
+    data["name"] = "New Conference Name"
+
+    response = client.put(
+        f"/api/events/{bookable_event['id']}",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 100
+
+
+def test_event_update_cannot_overwrite_inventory(
+    client, admin_headers, bookable_event
+):
+    data = bookable_event.copy()
+
+    data["seats_available"] = 500
+
+    response = client.put(
+        f"/api/events/{bookable_event['id']}",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 100
+
+
+def test_add_seats_preserves_capacity_for_cancellation(
+    client, admin_headers, user_headers,
+    bookable_event, confirmed_booking
+):
+    response = client.post(
+        f"/api/events/{bookable_event['id']}/add-seats",
+        json={"seats": 2147483549},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 422
+
+    events = client.get(
+        "/api/events",
+        headers=user_headers
+    )
+
+    assert events.json()[0]["seats_available"] == 98

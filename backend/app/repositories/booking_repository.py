@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from app.models.booking import Booking
@@ -73,3 +73,21 @@ def has_confirmed_bookings(
     ).limit(1)
 
     return db.scalar(query) is not None
+
+
+def count_confirmed_tickets(
+    db: Session,
+    event_id: int
+) -> int:
+
+    query = select(
+        func.coalesce(
+            func.sum(Booking.tickets),
+            0
+        )
+    ).where(
+        Booking.event_id == event_id,
+        Booking.status == "confirmed"
+    )
+
+    return int(db.scalar(query))

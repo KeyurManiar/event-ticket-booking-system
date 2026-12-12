@@ -11,7 +11,7 @@ from pydantic import (
 )
 
 
-class EventCreate(BaseModel):
+class EventDetails(BaseModel):
     event_code: Annotated[
         str,
         StringConstraints(
@@ -56,6 +56,8 @@ class EventCreate(BaseModel):
         decimal_places=2
     )
 
+
+class EventCreate(EventDetails):
     seats_available: int = Field(
         ge=0,
         le=2147483647,
@@ -66,28 +68,35 @@ class EventCreate(BaseModel):
 class EventResponse(EventCreate):
     id: int
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True
+    )
 
 
 class EventSearch(BaseModel):
     name: str | None = Field(
-        default=None, max_length=150
+        default=None,
+        max_length=150
     )
 
     venue: str | None = Field(
-        default=None, max_length=200
+        default=None,
+        max_length=200
     )
 
     category: str | None = Field(
-        default=None, max_length=100
+        default=None,
+        max_length=100
     )
 
     min_price: Decimal | None = Field(
-        default=None, ge=0
+        default=None,
+        ge=0
     )
 
     max_price: Decimal | None = Field(
-        default=None, ge=0
+        default=None,
+        ge=0
     )
 
     start_date: AwareDatetime | None = None
@@ -95,6 +104,7 @@ class EventSearch(BaseModel):
 
     @model_validator(mode="after")
     def validate_ranges(self):
+
         if (
             self.min_price is not None
             and self.max_price is not None
@@ -116,8 +126,14 @@ class EventSearch(BaseModel):
         return self
 
 
-class EventUpdate(EventCreate):
-    pass
+class EventUpdate(EventDetails):
+    seats_available: int | None = Field(
+        default=None,
+        ge=0,
+        le=2147483647,
+        strict=True,
+        exclude=True
+    )
 
 
 class AddSeatsRequest(BaseModel):

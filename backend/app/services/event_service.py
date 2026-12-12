@@ -9,13 +9,17 @@ from app.repositories.event_repository import (
     get_event_for_update
 )
 from app.repositories.booking_repository import (
-    has_confirmed_bookings
+    has_confirmed_bookings,
+    count_confirmed_tickets
 )
 from app.schemas.event import (
     EventCreate,
     EventSearch,
     EventUpdate
 )
+
+
+MAX_EVENT_CAPACITY = 2147483647
 
 
 class DuplicateEventCodeError(Exception):
@@ -104,7 +108,11 @@ def update_event(
                 "Event code already exists"
             )
 
-        for field, value in data.model_dump().items():
+        event_details = data.model_dump(
+            exclude={"seats_available"}
+        )
+
+        for field, value in event_details.items():
             setattr(event, field, value)
 
         db.commit()
@@ -169,7 +177,17 @@ def add_seats(
                 "Event not found"
             )
 
-        if event.seats_available + seats > 2147483647:
+        confirmed_tickets = count_confirmed_tickets(
+            db, event_id
+        )
+
+        new_capacity = (
+            event.seats_available
+            + confirmed_tickets
+            + seats
+        )
+
+        if new_capacity > MAX_EVENT_CAPACITY:
             raise SeatLimitError(
                 "Maximum seat limit exceeded"
             )

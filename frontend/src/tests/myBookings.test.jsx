@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 
 import MyBookings from '../pages/MyBookings.jsx'
 import {
@@ -36,7 +37,11 @@ describe('MyBookings', () => {
   it('displays booking history', async () => {
     getMyBookings.mockResolvedValue([booking])
 
-    render(<MyBookings />)
+    render(
+  <MemoryRouter>
+    <MyBookings />
+  </MemoryRouter>
+)
 
     expect(
       await screen.findByText('Music Festival')
@@ -50,7 +55,11 @@ describe('MyBookings', () => {
   it('displays an empty state', async () => {
     getMyBookings.mockResolvedValue([])
 
-    render(<MyBookings />)
+    render(
+  <MemoryRouter>
+    <MyBookings />
+  </MemoryRouter>
+)
 
     expect(
       await screen.findByText('No bookings yet')
@@ -65,7 +74,11 @@ describe('MyBookings', () => {
       }
     ])
 
-    render(<MyBookings />)
+    render(
+  <MemoryRouter>
+    <MyBookings />
+  </MemoryRouter>
+)
 
     expect(
       await screen.findByRole('button', {
@@ -90,7 +103,11 @@ describe('MyBookings', () => {
       status: 'cancelled'
     })
 
-    render(<MyBookings />)
+    render(
+  <MemoryRouter>
+    <MyBookings />
+  </MemoryRouter>
+)
 
     await userEvent.click(
       await screen.findByRole('button', {

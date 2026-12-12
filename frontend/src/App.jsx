@@ -15,6 +15,7 @@ import ProtectedRoute from './routes/ProtectedRoute.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Events from './pages/Events.jsx'
+import MyBookings from './pages/MyBookings.jsx'
 
 function DashboardPlaceholder({ title }) {
   const { user, logout } = useAuth()
@@ -65,27 +66,15 @@ export default function App() {
             element={<Navigate to="/events" replace />}
           />
 
-          <Route
-            path="/login"
-            element={<Login />}
-          />
+          <Route path="/login" element={<Login />} />
 
-          <Route
-            path="/register"
-            element={<Register />}
-          />
+          <Route path="/register" element={<Register />} />
 
           <Route element={<ProtectedRoute />}>
 
-            <Route
-              path="/events"
-              element={<Events />}
-            />
+            <Route path="/events" element={<Events />} />
 
-            <Route
-              path="/bookings"
-              element={<DashboardPlaceholder title="My Bookings" />}
-            />
+            <Route path="/bookings" element={<MyBookings />} />
 
           </Route>
 

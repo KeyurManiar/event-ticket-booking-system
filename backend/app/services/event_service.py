@@ -1,3 +1,5 @@
+from app.repositories.event_repository import find_upcoming_events
+from app.schemas.event import EventSearch
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -40,3 +42,17 @@ def add_event(
         raise
 
     return event
+
+def list_upcoming_events(db: Session) -> list[Event]:
+    return find_upcoming_events(db)
+
+
+def search_events(
+    db: Session,
+    filters: EventSearch
+) -> list[Event]:
+
+    return find_upcoming_events(
+        db,
+        **filters.model_dump()
+    )

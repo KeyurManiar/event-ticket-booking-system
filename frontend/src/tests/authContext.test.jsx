@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { AuthProvider } from '../context/AuthContext'
+import { AuthProvider } from '../context/AuthContext.jsx'
 import { useAuth } from '../context/useAuth'
 import * as authApi from '../api/auth'
 

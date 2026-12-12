@@ -4,12 +4,17 @@ import {
   Route,
   Navigate
 } from 'react-router-dom'
+
 import { Toaster } from 'react-hot-toast'
+
 import { AuthProvider } from './context/AuthContext.jsx'
-import { useAuth } from './context/useAuth'
+import { useAuth } from './context/useAuth.js'
+
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
+
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
+import Events from './pages/Events.jsx'
 
 function DashboardPlaceholder({ title }) {
   const { user, logout } = useAuth()
@@ -19,7 +24,10 @@ function DashboardPlaceholder({ title }) {
       <div className="max-w-6xl mx-auto">
 
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">{title}</h1>
+
+          <h1 className="text-3xl font-bold">
+            {title}
+          </h1>
 
           <button
             onClick={logout}
@@ -27,6 +35,7 @@ function DashboardPlaceholder({ title }) {
           >
             Logout
           </button>
+
         </div>
 
         <p className="mt-5 text-slate-600">
@@ -46,29 +55,56 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Toaster position="top-right" />
-        <Routes>
-          <Route path="/" element={<Navigate to="/events" replace />} />
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+        <Toaster position="top-right" />
+
+        <Routes>
+
+          <Route
+            path="/"
+            element={<Navigate to="/events" replace />}
+          />
+
+          <Route
+            path="/login"
+            element={<Login />}
+          />
+
+          <Route
+            path="/register"
+            element={<Register />}
+          />
 
           <Route element={<ProtectedRoute />}>
+
             <Route
               path="/events"
-              element={<DashboardPlaceholder title="Discover Events" />}
+              element={<Events />}
             />
+
+            <Route
+              path="/bookings"
+              element={<DashboardPlaceholder title="My Bookings" />}
+            />
+
           </Route>
 
           <Route element={<ProtectedRoute adminOnly />}>
+
             <Route
               path="/admin"
               element={<DashboardPlaceholder title="Admin Dashboard" />}
             />
+
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+
         </Routes>
+
       </AuthProvider>
     </BrowserRouter>
   )

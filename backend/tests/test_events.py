@@ -329,3 +329,292 @@ def test_invalid_search_filters(
     )
 
     assert response.status_code == 422
+    
+@pytest.fixture
+def created_event(client, admin_headers):
+    response = client.post(
+        "/api/events",
+        json=event_data(),
+        headers=admin_headers
+    )
+
+    assert response.status_code == 201
+
+    return response.json()
+
+
+# EVENT UPDATE TESTS
+
+def test_admin_can_update_event(
+    client, admin_headers, created_event
+):
+    event_id = created_event["id"]
+
+    data = event_data()
+    data["name"] = "Updated Technology Conference"
+    data["ticket_price"] = 799
+
+    response = client.put(
+        f"/api/events/{event_id}",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == event_id
+    assert response.json()["name"] == data["name"]
+    assert Decimal(
+        str(response.json()["ticket_price"])
+    ) == Decimal("799.00")
+
+    listing = client.get(
+        "/api/events",
+        headers=admin_headers
+    )
+
+    assert listing.json()[0]["name"] == data["name"]
+
+
+def test_update_nonexistent_event(
+    client, admin_headers
+):
+    response = client.put(
+        "/api/events/999999",
+        json=event_data(),
+        headers=admin_headers
+    )
+
+    assert response.status_code == 404
+
+
+def test_update_duplicate_event_code(
+    client, admin_headers, created_event
+):
+    data = event_data()
+    data["event_code"] = "EVT002"
+
+    second = client.post(
+        "/api/events",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert second.status_code == 201
+
+    data["event_code"] = created_event["event_code"]
+
+    response = client.put(
+        f"/api/events/{second.json()['id']}",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "Event code already exists"
+    )
+
+    listing = client.get(
+        "/api/events",
+        headers=admin_headers
+    )
+
+    codes = {
+        event["event_code"]
+        for event in listing.json()
+    }
+
+    assert codes == {"EVT001", "EVT002"}
+
+
+def test_update_with_invalid_price(
+    client, admin_headers, created_event
+):
+    data = event_data()
+    data["ticket_price"] = -100
+
+    response = client.put(
+        f"/api/events/{created_event['id']}",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert response.status_code == 422
+
+
+# EVENT DELETE TESTS
+
+def test_admin_can_delete_event(
+    client, admin_headers, created_event
+):
+    response = client.delete(
+        f"/api/events/{created_event['id']}",
+        headers=admin_headers
+    )
+
+    assert response.status_code == 204
+
+    listing = client.get(
+        "/api/events",
+        headers=admin_headers
+    )
+
+    assert listing.status_code == 200
+    assert listing.json() == []
+
+    search = client.get(
+        "/api/events/search",
+        params={"name": created_event["name"]},
+        headers=admin_headers
+    )
+
+    assert search.status_code == 200
+    assert search.json() == []
+
+
+def test_delete_nonexistent_event(
+    client, admin_headers
+):
+    response = client.delete(
+        "/api/events/999999",
+        headers=admin_headers
+    )
+
+    assert response.status_code == 404
+
+
+def test_cannot_delete_event_twice(
+    client, admin_headers, created_event
+):
+    url = f"/api/events/{created_event['id']}"
+
+    first = client.delete(
+        url,
+        headers=admin_headers
+    )
+
+    second = client.delete(
+        url,
+        headers=admin_headers
+    )
+
+    assert first.status_code == 204
+    assert second.status_code == 404
+
+
+# ADD SEATS TESTS
+
+def test_admin_can_add_seats(
+    client, admin_headers, created_event
+):
+    response = client.post(
+        f"/api/events/{created_event['id']}/add-seats",
+        json={"seats": 50},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 150
+
+    listing = client.get(
+        "/api/events",
+        headers=admin_headers
+    )
+
+    assert listing.json()[0]["seats_available"] == 150
+
+
+def test_add_seats_to_nonexistent_event(
+    client, admin_headers
+):
+    response = client.post(
+        "/api/events/999999/add-seats",
+        json={"seats": 50},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("seats", [
+    0, -10, 2.5, True, "50"
+])
+def test_invalid_additional_seats(
+    client, admin_headers, created_event, seats
+):
+    response = client.post(
+        f"/api/events/{created_event['id']}/add-seats",
+        json={"seats": seats},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 422
+
+    listing = client.get(
+        "/api/events",
+        headers=admin_headers
+    )
+
+    assert listing.json()[0]["seats_available"] == 100
+
+
+def test_add_seats_to_sold_out_event(
+    client, admin_headers
+):
+    data = event_data()
+    data["seats_available"] = 0
+
+    event = client.post(
+        "/api/events",
+        json=data,
+        headers=admin_headers
+    )
+
+    assert event.status_code == 201
+
+    response = client.post(
+        f"/api/events/{event.json()['id']}/add-seats",
+        json={"seats": 25},
+        headers=admin_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 25
+
+
+# AUTHORIZATION TESTS
+
+@pytest.mark.parametrize("method,suffix", [
+    ("PUT", ""),
+    ("DELETE", ""),
+    ("POST", "/add-seats")
+])
+def test_regular_user_cannot_manage_events(
+    client, user_headers, created_event,
+    method, suffix
+):
+    response = client.request(
+        method,
+        f"/api/events/{created_event['id']}{suffix}",
+        json={"seats": 50} if suffix else event_data(),
+        headers=user_headers
+    )
+
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("method,suffix", [
+    ("PUT", ""),
+    ("DELETE", ""),
+    ("POST", "/add-seats")
+])
+def test_unauthenticated_user_cannot_manage_events(
+    client, created_event, method, suffix
+):
+    response = client.request(
+        method,
+        f"/api/events/{created_event['id']}{suffix}",
+        json={"seats": 50} if suffix else event_data()
+    )
+
+    assert response.status_code == 401

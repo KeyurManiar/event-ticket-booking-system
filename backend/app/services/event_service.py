@@ -8,6 +8,9 @@ from app.repositories.event_repository import (
     find_upcoming_events,
     get_event_for_update
 )
+from app.repositories.booking_repository import (
+    has_confirmed_bookings
+)
 from app.schemas.event import (
     EventCreate,
     EventSearch,
@@ -24,6 +27,10 @@ class EventNotFoundError(Exception):
 
 
 class SeatLimitError(Exception):
+    pass
+
+
+class ActiveBookingsError(Exception):
     pass
 
 
@@ -77,27 +84,29 @@ def update_event(
     data: EventUpdate
 ) -> Event:
 
-    event = get_event_for_update(db, event_id)
+    try:
+        event = get_event_for_update(db, event_id)
 
-    if event is None:
-        raise EventNotFoundError("Event not found")
+        if event is None:
+            raise EventNotFoundError(
+                "Event not found"
+            )
 
-    existing_event = get_event_by_code(
-        db, data.event_code
-    )
-
-    if (
-        existing_event is not None
-        and existing_event.id != event_id
-    ):
-        raise DuplicateEventCodeError(
-            "Event code already exists"
+        existing_event = get_event_by_code(
+            db, data.event_code
         )
 
-    for field, value in data.model_dump().items():
-        setattr(event, field, value)
+        if (
+            existing_event is not None
+            and existing_event.id != event_id
+        ):
+            raise DuplicateEventCodeError(
+                "Event code already exists"
+            )
 
-    try:
+        for field, value in data.model_dump().items():
+            setattr(event, field, value)
+
         db.commit()
 
     except IntegrityError as exc:
@@ -110,6 +119,10 @@ def update_event(
 
         raise
 
+    except Exception:
+        db.rollback()
+        raise
+
     db.refresh(event)
 
     return event
@@ -120,14 +133,26 @@ def delete_event(
     event_id: int
 ) -> None:
 
-    event = get_event_for_update(db, event_id)
+    try:
+        event = get_event_for_update(db, event_id)
 
-    if event is None:
-        raise EventNotFoundError("Event not found")
+        if event is None:
+            raise EventNotFoundError(
+                "Event not found"
+            )
 
-    event.is_deleted = True
+        if has_confirmed_bookings(db, event_id):
+            raise ActiveBookingsError(
+                "Cannot delete an event with confirmed bookings"
+            )
 
-    db.commit()
+        event.is_deleted = True
+
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
 
 
 def add_seats(
@@ -136,19 +161,27 @@ def add_seats(
     seats: int
 ) -> Event:
 
-    event = get_event_for_update(db, event_id)
+    try:
+        event = get_event_for_update(db, event_id)
 
-    if event is None:
-        raise EventNotFoundError("Event not found")
+        if event is None:
+            raise EventNotFoundError(
+                "Event not found"
+            )
 
-    if event.seats_available + seats > 2147483647:
-        raise SeatLimitError(
-            "Maximum seat limit exceeded"
-        )
+        if event.seats_available + seats > 2147483647:
+            raise SeatLimitError(
+                "Maximum seat limit exceeded"
+            )
 
-    event.seats_available += seats
+        event.seats_available += seats
 
-    db.commit()
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
     db.refresh(event)
 
     return event

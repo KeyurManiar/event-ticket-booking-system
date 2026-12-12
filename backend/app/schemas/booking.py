@@ -24,3 +24,11 @@ class BookingResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True
     )
+
+
+class BookingHistoryResponse(BookingResponse):
+    event_name: str
+    event_datetime: datetime
+    event_venue: str
+    event_code: str
+    can_cancel: bool

@@ -27,6 +27,7 @@ from app.services.event_service import (
     DuplicateEventCodeError,
     EventNotFoundError,
     SeatLimitError,
+    ActiveBookingsError,
     add_event,
     list_upcoming_events,
     search_events,
@@ -130,6 +131,12 @@ def delete(
     except EventNotFoundError as exc:
         raise HTTPException(
             status_code=404,
+            detail=str(exc)
+        ) from exc
+
+    except ActiveBookingsError as exc:
+        raise HTTPException(
+            status_code=409,
             detail=str(exc)
         ) from exc
 

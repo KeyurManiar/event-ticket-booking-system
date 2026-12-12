@@ -5,6 +5,7 @@
 ![React](https://img.shields.io/badge/Frontend-React-61DAFB)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
 ![Tests](https://img.shields.io/badge/Automated%20tests-162-green)
+![CI](https://github.com/KeyurManiar/event-ticket-booking-system/actions/workflows/ci.yml/badge.svg)
 
 A full-stack event ticket booking application developed for the **Incubyte Software Craftsperson Apprentice Assessment**. Eventora enables customers to discover events, reserve tickets and manage bookings, while administrators manage events and ticket availability.
 

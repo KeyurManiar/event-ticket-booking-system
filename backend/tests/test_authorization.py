@@ -7,11 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.security import (
-    create_access_token,
-    hash_password
-)
-from app.models.user import User
+from app.core.security import create_access_token
 
 
 @pytest.fixture
@@ -38,36 +34,6 @@ def auth_client(db_session):
 
     with TestClient(test_app) as client:
         yield client
-
-
-@pytest.fixture
-def regular_user(db_session):
-    user = User(
-        name="Test User",
-        email="user@example.com",
-        password_hash=hash_password("Test@12345"),
-        role="user"
-    )
-
-    db_session.add(user)
-    db_session.commit()
-
-    return user
-
-
-@pytest.fixture
-def admin_user(db_session):
-    user = User(
-        name="Test Admin",
-        email="admin@example.com",
-        password_hash=hash_password("Test@12345"),
-        role="admin"
-    )
-
-    db_session.add(user)
-    db_session.commit()
-
-    return user
 
 
 def auth_headers(user_id):

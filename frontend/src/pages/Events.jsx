@@ -49,6 +49,10 @@ export default function Events() {
 
   const requestId = useRef(0)
 
+  const invalidateRequests = useCallback(() => {
+  requestId.current += 1
+}, [])
+
   const loadEvents = useCallback(async (searchFilters = null) => {
     const currentRequest = ++requestId.current
 
@@ -75,33 +79,33 @@ export default function Events() {
   }, [])
 
   useEffect(() => {
-    let active = true
+  let active = true
 
-    async function initializeEvents() {
-      try {
-        const data = await getEvents()
+  async function initializeEvents() {
+    try {
+      const data = await getEvents()
 
-        if (active) {
-          setEvents(data)
-        }
-      } catch (error) {
-        if (active) {
-          setError(getApiError(error))
-        }
-      } finally {
-        if (active) {
-          setLoading(false)
-        }
+      if (active) {
+        setEvents(data)
+      }
+    } catch (error) {
+      if (active) {
+        setError(getApiError(error))
+      }
+    } finally {
+      if (active) {
+        setLoading(false)
       }
     }
+  }
 
-    initializeEvents()
+  initializeEvents()
 
-    return () => {
-      active = false
-      requestId.current++
-    }
-  }, [])
+  return () => {
+    active = false
+    invalidateRequests()
+  }
+}, [invalidateRequests])
 
   function handleFilterChange(name, value) {
     setFilters(previous => ({

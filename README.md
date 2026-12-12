@@ -390,7 +390,7 @@ Co-authored-by: ChatGPT <AI@users.noreply.github.com>
 
 ## Author
 
-**Keyur Maniar** — MCA graduate
+**Keyur Maniar**
 
 GitHub: [KeyurManiar](https://github.com/KeyurManiar)
 

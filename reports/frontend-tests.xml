@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="44" failures="0" errors="0" time="5.9689166">
+    <testsuite name="src/tests/adminApi.test.js" timestamp="2026-12-12T13:50:56.383Z" hostname="keyur" tests="4" failures="0" errors="0" skipped="0" time="0.0159209">
+        <testcase classname="src/tests/adminApi.test.js" name="Administrator API &gt; creates a new event" time="0.0082242">
+        </testcase>
+        <testcase classname="src/tests/adminApi.test.js" name="Administrator API &gt; updates an existing event" time="0.0016725">
+        </testcase>
+        <testcase classname="src/tests/adminApi.test.js" name="Administrator API &gt; deletes an event" time="0.0010408">
+        </testcase>
+        <testcase classname="src/tests/adminApi.test.js" name="Administrator API &gt; adds seats to an existing event" time="0.0010149">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/adminDashboard.test.jsx" timestamp="2026-12-12T13:50:56.401Z" hostname="keyur" tests="5" failures="0" errors="0" skipped="0" time="0.9411839">
+        <testcase classname="src/tests/adminDashboard.test.jsx" name="AdminDashboard &gt; displays existing events" time="0.1968291">
+        </testcase>
+        <testcase classname="src/tests/adminDashboard.test.jsx" name="AdminDashboard &gt; opens the event creation form" time="0.2331206">
+        </testcase>
+        <testcase classname="src/tests/adminDashboard.test.jsx" name="AdminDashboard &gt; opens the event editing form" time="0.1092557">
+        </testcase>
+        <testcase classname="src/tests/adminDashboard.test.jsx" name="AdminDashboard &gt; deletes an event after confirmation" time="0.1796442">
+        </testcase>
+        <testcase classname="src/tests/adminDashboard.test.jsx" name="AdminDashboard &gt; adds additional seats to an event" time="0.2183649">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/apiClient.test.js" timestamp="2026-12-12T13:50:56.404Z" hostname="keyur" tests="3" failures="0" errors="0" skipped="0" time="0.0178265">
+        <testcase classname="src/tests/apiClient.test.js" name="API client &gt; uses the configured backend URL" time="0.0049089">
+        </testcase>
+        <testcase classname="src/tests/apiClient.test.js" name="API client &gt; attaches the stored authentication token" time="0.0071115">
+        </testcase>
+        <testcase classname="src/tests/apiClient.test.js" name="API client &gt; does not attach a token when logged out" time="0.0019288">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/authContext.test.jsx" timestamp="2026-12-12T13:50:56.406Z" hostname="keyur" tests="5" failures="0" errors="0" skipped="0" time="0.4430108">
+        <testcase classname="src/tests/authContext.test.jsx" name="Authentication context &gt; starts as a guest without a token" time="0.0805094">
+        </testcase>
+        <testcase classname="src/tests/authContext.test.jsx" name="Authentication context &gt; logs in and stores the authentication token" time="0.2171751">
+        </testcase>
+        <testcase classname="src/tests/authContext.test.jsx" name="Authentication context &gt; restores an existing session" time="0.0306275">
+        </testcase>
+        <testcase classname="src/tests/authContext.test.jsx" name="Authentication context &gt; clears an invalid session" time="0.0182197">
+        </testcase>
+        <testcase classname="src/tests/authContext.test.jsx" name="Authentication context &gt; clears the session on logout" time="0.0917461">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/authPages.test.jsx" timestamp="2026-12-12T13:50:56.408Z" hostname="keyur" tests="3" failures="0" errors="0" skipped="0" time="1.9962454">
+        <testcase classname="src/tests/authPages.test.jsx" name="Authentication pages &gt; submits login credentials" time="0.8533326">
+        </testcase>
+        <testcase classname="src/tests/authPages.test.jsx" name="Authentication pages &gt; submits registration details" time="0.617219">
+        </testcase>
+        <testcase classname="src/tests/authPages.test.jsx" name="Authentication pages &gt; displays invalid login errors" time="0.5217394">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/bookingModal.test.jsx" timestamp="2026-12-12T13:50:56.411Z" hostname="keyur" tests="5" failures="0" errors="0" skipped="0" time="0.664347">
+        <testcase classname="src/tests/bookingModal.test.jsx" name="BookingModal &gt; displays the selected event" time="0.2243209">
+        </testcase>
+        <testcase classname="src/tests/bookingModal.test.jsx" name="BookingModal &gt; increases ticket quantity" time="0.2514771">
+        </testcase>
+        <testcase classname="src/tests/bookingModal.test.jsx" name="BookingModal &gt; prevents quantity exceeding available seats" time="0.0267793">
+        </testcase>
+        <testcase classname="src/tests/bookingModal.test.jsx" name="BookingModal &gt; submits the selected ticket quantity" time="0.1300897">
+        </testcase>
+        <testcase classname="src/tests/bookingModal.test.jsx" name="BookingModal &gt; prevents quantity below one" time="0.0274249">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/bookingsApi.test.js" timestamp="2026-12-12T13:50:56.413Z" hostname="keyur" tests="2" failures="0" errors="0" skipped="0" time="0.012363">
+        <testcase classname="src/tests/bookingsApi.test.js" name="Booking API &gt; fetches current user bookings" time="0.0074454">
+        </testcase>
+        <testcase classname="src/tests/bookingsApi.test.js" name="Booking API &gt; cancels a booking using its ID" time="0.0013633">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/eventCard.test.jsx" timestamp="2026-12-12T13:50:56.415Z" hostname="keyur" tests="4" failures="0" errors="0" skipped="0" time="0.5134411">
+        <testcase classname="src/tests/eventCard.test.jsx" name="EventCard &gt; displays event information" time="0.2534118">
+        </testcase>
+        <testcase classname="src/tests/eventCard.test.jsx" name="EventCard &gt; disables booking for sold-out events" time="0.1497039">
+        </testcase>
+        <testcase classname="src/tests/eventCard.test.jsx" name="EventCard &gt; disables booking for past events" time="0.0242935">
+        </testcase>
+        <testcase classname="src/tests/eventCard.test.jsx" name="EventCard &gt; passes the selected event to the booking handler" time="0.0822485">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/eventForm.test.jsx" timestamp="2026-12-12T13:50:56.417Z" hostname="keyur" tests="5" failures="0" errors="0" skipped="0" time="0.8007772">
+        <testcase classname="src/tests/eventForm.test.jsx" name="EventForm &gt; displays event creation fields" time="0.125898">
+        </testcase>
+        <testcase classname="src/tests/eventForm.test.jsx" name="EventForm &gt; prefills existing event details when editing" time="0.027555">
+        </testcase>
+        <testcase classname="src/tests/eventForm.test.jsx" name="EventForm &gt; does not allow direct seat editing" time="0.0311812">
+        </testcase>
+        <testcase classname="src/tests/eventForm.test.jsx" name="EventForm &gt; submits updated event details" time="0.5459853">
+        </testcase>
+        <testcase classname="src/tests/eventForm.test.jsx" name="EventForm &gt; closes the form when cancel is clicked" time="0.0658033">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/eventsApi.test.js" timestamp="2026-12-12T13:50:56.419Z" hostname="keyur" tests="4" failures="0" errors="0" skipped="0" time="0.0171373">
+        <testcase classname="src/tests/eventsApi.test.js" name="Event API &gt; fetches upcoming events" time="0.0083799">
+        </testcase>
+        <testcase classname="src/tests/eventsApi.test.js" name="Event API &gt; searches events using filters" time="0.0027293">
+        </testcase>
+        <testcase classname="src/tests/eventsApi.test.js" name="Event API &gt; excludes empty search filters" time="0.0011245">
+        </testcase>
+        <testcase classname="src/tests/eventsApi.test.js" name="Event API &gt; books tickets for an event" time="0.0010471">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/tests/myBookings.test.jsx" timestamp="2026-12-12T13:50:56.421Z" hostname="keyur" tests="4" failures="0" errors="0" skipped="0" time="0.5466635">
+        <testcase classname="src/tests/myBookings.test.jsx" name="MyBookings &gt; displays booking history" time="0.193482">
+        </testcase>
+        <testcase classname="src/tests/myBookings.test.jsx" name="MyBookings &gt; displays an empty state" time="0.0520637">
+        </testcase>
+        <testcase classname="src/tests/myBookings.test.jsx" name="MyBookings &gt; disables cancellation for ineligible bookings" time="0.1352416">
+        </testcase>
+        <testcase classname="src/tests/myBookings.test.jsx" name="MyBookings &gt; cancels an eligible booking" time="0.1621757">
+        </testcase>
+    </testsuite>
+</testsuites>

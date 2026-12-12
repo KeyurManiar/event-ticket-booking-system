@@ -2,10 +2,12 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Numeric,
-    String
+    String,
+    false
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -62,4 +64,10 @@ class Event(Base):
 
     seats_available: Mapped[int] = mapped_column(
         nullable=False
+    )
+
+    is_deleted: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=false()
     )

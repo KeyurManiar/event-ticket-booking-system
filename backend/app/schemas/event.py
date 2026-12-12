@@ -1,4 +1,3 @@
-from pydantic import model_validator
 from decimal import Decimal
 from typing import Annotated
 
@@ -7,7 +6,8 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
-    StringConstraints
+    StringConstraints,
+    model_validator
 )
 
 
@@ -67,14 +67,28 @@ class EventResponse(EventCreate):
     id: int
 
     model_config = ConfigDict(from_attributes=True)
-    
-class EventSearch(BaseModel):
-    name: str | None = Field(default=None, max_length=150)
-    venue: str | None = Field(default=None, max_length=200)
-    category: str | None = Field(default=None, max_length=100)
 
-    min_price: Decimal | None = Field(default=None, ge=0)
-    max_price: Decimal | None = Field(default=None, ge=0)
+
+class EventSearch(BaseModel):
+    name: str | None = Field(
+        default=None, max_length=150
+    )
+
+    venue: str | None = Field(
+        default=None, max_length=200
+    )
+
+    category: str | None = Field(
+        default=None, max_length=100
+    )
+
+    min_price: Decimal | None = Field(
+        default=None, ge=0
+    )
+
+    max_price: Decimal | None = Field(
+        default=None, ge=0
+    )
 
     start_date: AwareDatetime | None = None
     end_date: AwareDatetime | None = None
@@ -100,3 +114,15 @@ class EventSearch(BaseModel):
             )
 
         return self
+
+
+class EventUpdate(EventCreate):
+    pass
+
+
+class AddSeatsRequest(BaseModel):
+    seats: int = Field(
+        gt=0,
+        le=2147483647,
+        strict=True
+    )

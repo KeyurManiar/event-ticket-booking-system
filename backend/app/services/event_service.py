@@ -1,17 +1,29 @@
-from app.repositories.event_repository import find_upcoming_events
-from app.schemas.event import EventSearch
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
 from app.repositories.event_repository import (
     create_event,
-    get_event_by_code
+    get_event_by_code,
+    find_upcoming_events,
+    get_event_for_update
 )
-from app.schemas.event import EventCreate
+from app.schemas.event import (
+    EventCreate,
+    EventSearch,
+    EventUpdate
+)
 
 
 class DuplicateEventCodeError(Exception):
+    pass
+
+
+class EventNotFoundError(Exception):
+    pass
+
+
+class SeatLimitError(Exception):
     pass
 
 
@@ -43,6 +55,7 @@ def add_event(
 
     return event
 
+
 def list_upcoming_events(db: Session) -> list[Event]:
     return find_upcoming_events(db)
 
@@ -56,3 +69,86 @@ def search_events(
         db,
         **filters.model_dump()
     )
+
+
+def update_event(
+    db: Session,
+    event_id: int,
+    data: EventUpdate
+) -> Event:
+
+    event = get_event_for_update(db, event_id)
+
+    if event is None:
+        raise EventNotFoundError("Event not found")
+
+    existing_event = get_event_by_code(
+        db, data.event_code
+    )
+
+    if (
+        existing_event is not None
+        and existing_event.id != event_id
+    ):
+        raise DuplicateEventCodeError(
+            "Event code already exists"
+        )
+
+    for field, value in data.model_dump().items():
+        setattr(event, field, value)
+
+    try:
+        db.commit()
+
+    except IntegrityError as exc:
+        db.rollback()
+
+        if getattr(exc.orig, "sqlstate", None) == "23505":
+            raise DuplicateEventCodeError(
+                "Event code already exists"
+            ) from exc
+
+        raise
+
+    db.refresh(event)
+
+    return event
+
+
+def delete_event(
+    db: Session,
+    event_id: int
+) -> None:
+
+    event = get_event_for_update(db, event_id)
+
+    if event is None:
+        raise EventNotFoundError("Event not found")
+
+    event.is_deleted = True
+
+    db.commit()
+
+
+def add_seats(
+    db: Session,
+    event_id: int,
+    seats: int
+) -> Event:
+
+    event = get_event_for_update(db, event_id)
+
+    if event is None:
+        raise EventNotFoundError("Event not found")
+
+    if event.seats_available + seats > 2147483647:
+        raise SeatLimitError(
+            "Maximum seat limit exceeded"
+        )
+
+    event.seats_available += seats
+
+    db.commit()
+    db.refresh(event)
+
+    return event

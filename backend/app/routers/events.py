@@ -5,6 +5,7 @@ from fastapi import (
     Depends,
     HTTPException,
     Query,
+    Response,
     status
 )
 from sqlalchemy.orm import Session
@@ -18,13 +19,20 @@ from app.models.user import User
 from app.schemas.event import (
     EventCreate,
     EventResponse,
-    EventSearch
+    EventSearch,
+    EventUpdate,
+    AddSeatsRequest
 )
 from app.services.event_service import (
     DuplicateEventCodeError,
+    EventNotFoundError,
+    SeatLimitError,
     add_event,
     list_upcoming_events,
-    search_events
+    search_events,
+    update_event,
+    delete_event,
+    add_seats
 )
 
 
@@ -49,7 +57,7 @@ def create_event(
 
     except DuplicateEventCodeError as exc:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=409,
             detail=str(exc)
         ) from exc
 
@@ -75,3 +83,80 @@ def search(
     user: User = Depends(get_current_user)
 ):
     return search_events(db, filters)
+
+
+@router.put(
+    "/{event_id}",
+    response_model=EventResponse
+)
+def update(
+    event_id: int,
+    data: EventUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    try:
+        return update_event(db, event_id, data)
+
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
+
+    except DuplicateEventCodeError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc)
+        ) from exc
+
+
+@router.delete(
+    "/{event_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete(
+    event_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    try:
+        delete_event(db, event_id)
+
+        return Response(
+            status_code=status.HTTP_204_NO_CONTENT
+        )
+
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
+
+
+@router.post(
+    "/{event_id}/add-seats",
+    response_model=EventResponse
+)
+def increase_seats(
+    event_id: int,
+    data: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    try:
+        return add_seats(
+            db, event_id, data.seats
+        )
+
+    except EventNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
+
+    except SeatLimitError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc)
+        ) from exc

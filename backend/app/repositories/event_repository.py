@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from decimal import Decimal
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,6 +30,7 @@ def create_event(
 
     return event
 
+
 def find_upcoming_events(
     db: Session,
     *,
@@ -42,7 +44,8 @@ def find_upcoming_events(
 ) -> list[Event]:
 
     query = select(Event).where(
-        Event.event_datetime > datetime.now(timezone.utc)
+        Event.event_datetime > datetime.now(timezone.utc),
+        Event.is_deleted.is_(False)
     )
 
     if name:
@@ -57,7 +60,9 @@ def find_upcoming_events(
 
     if category:
         query = query.where(
-            Event.category.icontains(category, autoescape=True)
+            Event.category.icontains(
+                category, autoescape=True
+            )
         )
 
     if min_price is not None:
@@ -86,3 +91,20 @@ def find_upcoming_events(
     )
 
     return list(db.scalars(query).all())
+
+
+def get_event_for_update(
+    db: Session,
+    event_id: int
+) -> Event | None:
+
+    query = select(Event).where(
+        Event.id == event_id,
+        Event.is_deleted.is_(False)
+    ).with_for_update()
+
+    return db.scalar(
+        query.execution_options(
+            populate_existing=True
+        )
+    )

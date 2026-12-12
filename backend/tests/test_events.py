@@ -120,3 +120,212 @@ def test_event_with_missing_field_is_rejected(
     )
 
     assert response.status_code == 422
+    
+@pytest.fixture
+def sample_events(client, admin_headers):
+    now = datetime.now(timezone.utc)
+
+    events = [
+        {
+            "event_code": "TECH001",
+            "name": "Technology Conference",
+            "venue": "Ahmedabad",
+            "category": "Technology",
+            "event_datetime": (
+                now + timedelta(days=5)
+            ).isoformat(),
+            "ticket_price": 499,
+            "seats_available": 100
+        },
+        {
+            "event_code": "MUSIC001",
+            "name": "Music Festival",
+            "venue": "Rajkot",
+            "category": "Music",
+            "event_datetime": (
+                now + timedelta(days=10)
+            ).isoformat(),
+            "ticket_price": 999,
+            "seats_available": 200
+        },
+        {
+            "event_code": "SPORT001",
+            "name": "Cricket Tournament",
+            "venue": "Mumbai",
+            "category": "Sports",
+            "event_datetime": (
+                now + timedelta(days=15)
+            ).isoformat(),
+            "ticket_price": 1499,
+            "seats_available": 0
+        },
+        {
+            "event_code": "PAST001",
+            "name": "Past Conference",
+            "venue": "Ahmedabad",
+            "category": "Technology",
+            "event_datetime": (
+                now - timedelta(days=5)
+            ).isoformat(),
+            "ticket_price": 299,
+            "seats_available": 50
+        }
+    ]
+
+    for event in events:
+        response = client.post(
+            "/api/events",
+            json=event,
+            headers=admin_headers
+        )
+
+        assert response.status_code == 201
+
+    return events
+
+
+def test_get_upcoming_events(
+    client, user_headers, sample_events
+):
+    response = client.get(
+        "/api/events",
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+
+    codes = [
+        event["event_code"]
+        for event in response.json()
+    ]
+
+    assert codes == [
+        "TECH001",
+        "MUSIC001",
+        "SPORT001"
+    ]
+
+
+def test_get_events_without_authentication(client):
+    response = client.get("/api/events")
+
+    assert response.status_code == 401
+
+
+def test_get_events_when_empty(client, user_headers):
+    response = client.get(
+        "/api/events",
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@pytest.mark.parametrize("params,expected_codes", [
+    (
+        {"name": "technology"},
+        ["TECH001"]
+    ),
+    (
+        {"venue": "rajkot"},
+        ["MUSIC001"]
+    ),
+    (
+        {"category": "sports"},
+        ["SPORT001"]
+    ),
+    (
+        {"min_price": 500, "max_price": 1000},
+        ["MUSIC001"]
+    ),
+    (
+        {"category": "music", "max_price": 1000},
+        ["MUSIC001"]
+    ),
+    (
+        {"name": "nonexistent"},
+        []
+    ),
+    (
+        {"category": "technology"},
+        ["TECH001"]
+    )
+])
+def test_search_events(
+    client,
+    user_headers,
+    sample_events,
+    params,
+    expected_codes
+):
+    response = client.get(
+        "/api/events/search",
+        params=params,
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+
+    codes = [
+        event["event_code"]
+        for event in response.json()
+    ]
+
+    assert codes == expected_codes
+
+
+def test_search_events_by_date_range(
+    client, user_headers, sample_events
+):
+    now = datetime.now(timezone.utc)
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "start_date": (
+                now + timedelta(days=7)
+            ).isoformat(),
+            "end_date": (
+                now + timedelta(days=12)
+            ).isoformat()
+        },
+        headers=user_headers
+    )
+
+    assert response.status_code == 200
+
+    codes = [
+        event["event_code"]
+        for event in response.json()
+    ]
+
+    assert codes == ["MUSIC001"]
+
+
+def test_search_without_authentication(client):
+    response = client.get("/api/events/search")
+
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize("params", [
+    {"min_price": -100},
+    {"min_price": 1000, "max_price": 500},
+    {"start_date": "invalid-date"},
+    {"max_price": "invalid-price"},
+    {
+        "start_date": "2030-02-01T00:00:00Z",
+        "end_date": "2030-01-01T00:00:00Z"
+    }
+])
+def test_invalid_search_filters(
+    client, user_headers, params
+):
+    response = client.get(
+        "/api/events/search",
+        params=params,
+        headers=user_headers
+    )
+
+    assert response.status_code == 422
